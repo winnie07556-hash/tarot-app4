@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✦ 星月秘境 ‧ 塔羅占卜室 ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: "#160D24",
+            parlor: "#261740",
+            cardstage: "#12091E",
+            userbubble: "#3D2266",
+            gold: "#F4D03F",
+            goldsoft: "#F9E79F",
+            goldhover: "#F7DC6F",
+            ivory: "#F8F9F9",
+            lavender: "#C39BD3",
+            vine: "#58D68D",
+            forest: "#1B3B2B",
+            crimson: "#E74C3C"
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', "sans-serif"],
+            display: ['"Cinzel"', '"Noto Sans TC"', "serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-dark: #160D24;
+      --bg-panel: #261740;
+      --bg-card: #12091E;
+      --bg-user: #3D2266;
+      --gold: #F4D03F;
+      --gold-soft: #F9E79F;
+      --gold-hover: #F7DC6F;
+      --text-light: #F8F9F9;
+      --text-muted: #C39BD3;
+      --vine-green: #58D68D;
+      --vine-dark: #1B3B2B;
+      --danger: #E74C3C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: "Noto Sans TC", "Inter", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 星月與蔓藤氛圍背景 */
+    .parlor-ambient {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(88, 214, 141, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(244, 208, 63, 0.09), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(61, 34, 102, 0.42), transparent 55%),
+        var(--bg-dark);
+    }
+
+    /* 自訂捲軸 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(18, 9, 30, 0.75);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(195, 155, 211, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 208, 63, 0.6);
+    }
+
+    /* 氣泡淡入動畫 */
+    @keyframes bubbleRise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .bubble-anim {
+      animation: bubbleRise 0.24s ease-out forwards;
+    }
+
+    /* 候選牌背按鈕樣式 */
+    .pick-back-btn {
+      background: linear-gradient(165deg, #3A1F64 0%, #22123D 55%, #160B28 100%);
+      border: 1.5px solid rgba(244, 208, 63, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(88, 214, 141, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .pick-back-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.04);
+      border-color: var(--gold);
+      box-shadow: 0 8px 18px rgba(244, 208, 63, 0.32), inset 0 0 12px rgba(249, 231, 159, 0.22);
+    }
+    .pick-back-btn:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.97);
+    }
+    .pick-back-btn:disabled {
+      background: #231D30;
+      border-color: rgba(195, 155, 211, 0.22);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    @keyframes cardPickFlash {
+      0% { box-shadow: 0 0 0 0 rgba(244, 208, 63, 0.75); }
+      100% { box-shadow: 0 0 0 12px rgba(244, 208, 63, 0); }
+    }
+    .pick-flash {
+      animation: cardPickFlash 0.36s ease-out;
+    }
+
+    /* 翻牌揭曉動畫 */
+    @keyframes tarotCardReveal {
+      0% {
+        opacity: 0;
+        transform: perspective(760px) rotateY(90deg) scale(0.92);
+      }
+      65% {
+        opacity: 1;
+        transform: perspective(760px) rotateY(-6deg) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(760px) rotateY(0deg) scale(1);
+      }
+    }
+
+    /* 塔羅牌 SVG 牌卡樣式與微光澤 */
+    .tarot-svg-card {
+      position: relative;
+      width: 146px;
+      height: 238px;
+      border-radius: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(244, 208, 63, 0.3);
+      animation: tarotCardReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    .tarot-svg-card:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.72), 0 0 18px rgba(244, 208, 63, 0.36);
+    }
+    .tarot-svg-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.08) 44%,
+        rgba(249, 231, 159, 0.2) 50%,
+        transparent 74%
+      );
+      transform: translateX(-125%);
+      transition: transform 0.65s ease;
+      pointer-events: none;
+    }
+    .tarot-svg-card:hover::after {
+      transform: translateX(125%);
+    }
+  </style>
+</head>
+<body class="parlor-ambient flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
+  <!-- 主外框容器 -->
+  <div class="flex flex-col h-full w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 sm:py-3 gap-2.5 overflow-hidden">
+
+    <!-- 頂部標題列 -->
+    <header class="bg-parlor/95 border border-vine/35 rounded-2xl px-3 sm:px-5 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex flex-col min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-display text-base sm:text-xl font-bold tracking-wide text-gold truncate">
+            ☾ 🌿 星月秘境 ‧ 塔羅占卜室 🌿 ☽
+          </h1>
+          <span id="topicBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-forest text-vine border border-vine/40">
+            ✦ 尚未選擇主題 ✦
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-vine mt-0.5 truncate">
+          ✧･ﾟ: *✧･ﾟ:* 蔓藤低語 · 星辰指引 *:･ﾟ✧*:･ﾟ✧
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="restartBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-forest text-goldsoft border border-vine/40 hover:bg-userbubble hover:text-gold transition cursor-pointer"
+        >
+          ↺ 重新開始
+        </button>
+        <button
+          id="historyBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gold text-midnight hover:bg-goldhover transition shadow cursor-pointer"
+        >
+          📜 歷史紀錄
+        </button>
+      </div>
+    </header>
+
+    <!-- 中央主要區域：左側 2D 主持人露娜 + 右側聊天室對話區 -->
+    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-hidden">
+
+      <!-- 2D 角色主持人面板：占卜師 ‧ 露娜 -->
+      <section
+        aria-label="占卜師露娜 2D 舞台"
+        class="lg:col-span-4 bg-parlor/90 border border-gold/30 rounded-2xl p-2.5 sm:p-3 flex flex-row lg:flex-col items-center justify-between lg:justify-center gap-3 shadow-lg shrink-0 lg:shrink overflow-hidden"
+      >
+        <div class="relative flex items-center justify-center shrink-0">
+          <canvas
+            id="lunaCanvas"
+            class="rounded-2xl border border-gold/40 bg-cardstage cursor-pointer shadow-inner"
+            title="點一下與露娜對話或喚起星光"
+          ></canvas>
+          <span
+            id="lunaMoodPill"
+            class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cardstage/90 text-gold border border-gold/45 whitespace-nowrap pointer-events-none"
+          >
+            ✦ 靜候旅人 ✦
+          </span>
+        </div>
+
+        <div class="flex-1 lg:w-full flex flex-col justify-center lg:items-center text-left lg:text-center min-w-0">
+          <div class="flex items-center lg:justify-center gap-1.5">
+            <span class="text-sm sm:text-base font-bold text-gold">🔮 占卜師 ‧ 露娜</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-forest text-vine font-medium">2D 主持</span>
+          </div>
+          <p
+            id="lunaSpeech"
+            class="mt-1 text-xs sm:text-sm text-ivory/95 bg-cardstage/80 border border-vine/25 rounded-xl px-3 py-2 leading-relaxed w-full"
+          >
+            星辰與青藤已就位，點選我或從下方開始你的占卜吧。
+          </p>
+          <p class="hidden lg:block mt-1.5 text-[11px] text-lavender">
+            提示：輕觸露娜可喚起星光低語 ✨
+          </p>
+        </div>
+      </section>
+
+      <!-- 聊天室訊息串 -->
+      <section
+        aria-label="占卜聊天室"
+        class="lg:col-span-8 flex-1 min-h-0 bg-midnight/85 border border-vine/30 rounded-2xl flex flex-col overflow-hidden shadow-lg"
+      >
+        <div
+          id="chatScrollArea"
+          class="flex-1 min-h-0 overflow-y-auto custom-scroll px-3 sm:px-4 py-3 space-y-3"
+        >
+          <div id="chatMessages" class="flex flex-col space-y-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部互動控制 Dock -->
+    <section
+      id="controlDock"
+      aria-label="互動操作區"
+      class="bg-parlor/95 border border-gold/50 rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 shadow-xl shrink-0 min-h-[168px] max-h-[290px] overflow-y-auto custom-scroll flex flex-col justify-start transition-[max-height] duration-300"
+    ></section>
+  </div>
+
+  <!-- 歷史紀錄彈窗 -->
+  <div
+    id="historyModal"
+    class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs items-center justify-center p-3 sm:p-5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="historyModalTitle"
+  >
+    <div class="bg-parlor border-2 border-gold/60 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-5 py-3 bg-cardstage/90 border-b border-vine/30 flex items-center justify-between">
+        <h2 id="historyModalTitle" class="text-base sm:text-lg font-bold text-gold">
+          ☾ 🌿 歷史抽牌紀錄總覽 🌿 ☽
+        </h2>
+        <button
+          id="closeHistoryBtn"
+          type="button"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold bg-parlor text-lavender hover:text-ivory border border-lavender/30 cursor-pointer"
+        >
+          ✕ 關閉
+        </button>
+      </div>
+
+      <!-- 篩選工具列 -->
+      <div class="px-4 sm:px-5 py-2.5 bg-parlor border-b border-vine/25 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="filterTopicSelect" class="text-xs sm:text-sm font-bold text-goldsoft">主題：</label>
+          <select
+            id="filterTopicSelect"
+            class="bg-cardstage text-ivory border border-gold/40 rounded-lg px-2.5 py-1 text-xs sm:text-sm focus:outline-none focus:border-gold"
+          >
+            <option value="全部">全部</option>
+            <option value="愛情">愛情</option>
+            <option value="學業">學業</option>
+            <option value="友情">友情</option>
+            <option value="一般">一般</option>
+          </select>
+
+          <label for="filterNameInput" class="text-xs sm:text-sm font-bold text-goldsoft ml-1">暱稱：</label>
+          <input
+            id="filterNameInput"
+            type="text"
+            placeholder="輸入暱稱關鍵字"
+            class="bg-cardstage text-ivory placeholder-lavender/50 border border-gold/40 rounded-lg px-2.5 py-1 text-xs sm:text-sm w-32 sm:w-40 focus:outline-none focus:border-gold"
+          />
+
+          <button
+            id="filterApplyBtn"
+            type="button"
+            class="px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-gold text-midnight hover:bg-goldhover transition cursor-pointer"
+          >
+            篩選
+          </button>
+        </div>
+
+        <button
+          id="clearHistoryBtn"
+          type="button"
+          class="px-3 py-1 rounded-lg text-xs sm:text-sm font-bold bg-crimson text-ivory hover:opacity-90 transition cursor-pointer"
+        >
+          清除紀錄
+        </button>
+      </div>
+
+      <!-- 紀錄內容區 -->
+      <div
+        id="historyListContainer"
+        class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-3 bg-midnight/90 text-xs sm:text-sm text-ivory"
+      ></div>
+    </div>
+  </div>
+
+  <!-- 確認 / 提示彈窗（取代 alert 與 confirm） -->
+  <div
+    id="dialogModal"
+    class="fixed inset-0 z-[60] hidden bg-black/75 backdrop-blur-xs items-center justify-center p-4"
+    role="alertdialog"
+    aria-modal="true"
+  >
+    <div class="bg-parlor border-2 border-gold rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+      <h3 id="dialogTitle" class="text-base sm:text-lg font-bold text-gold"></h3>
+      <p id="dialogMessage" class="text-sm text-ivory/95 leading-relaxed whitespace-pre-line"></p>
+      <div id="dialogActions" class="flex justify-end gap-2.5 pt-1"></div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // 0. 主題設定、78 張塔羅牌庫與重點總結生成器
+    // ==========================================
+    const STORAGE_KEY = "star_moon_tarot_history_v1";
+
+    const TOPIC_THEMES = {
+      "愛情": {
+        badge: "💕 愛情占卜",
+        accent: "#FF85B3",
+        tagBg: "#4A1936",
+        keyUp: "互動順暢、坦誠交流、拉近關係",
+        keyRev: "節奏落差、釐清需求、避免猜測",
+        adviceUp: "主動釋出善意與真實感受，把握自然互動的契機推進關係",
+        adviceRev: "先給彼此留出呼吸空間，用具體提問取代反覆猜心",
+        cautionUp: "避免因進展順利而忽略傾聽對方的真實想法",
+        cautionRev: "切忌在情緒上頭時急著下定論或冷戰逃避",
+        microUp: [
+          "今天傳一則真誠的關心訊息或分享一件讓你笑出來的日常小事",
+          "安排一段 20 分鐘不被手機干擾的聊天，專心聽對方說完",
+          "今天主動提出一個輕鬆的小邀約（例如散步、喝杯飲品或一起挑歌）"
+        ],
+        microRev: [
+          "今天先寫下自己真正想要的相處界線與需求，暫不急著做重大決定",
+          "把心裡的猜測改成一句溫和的開放式提問，確認彼此想法",
+          "今晚留一段獨處時間安撫情緒，等心情平穩後再決定下一步"
+        ],
+        collabUp: "彼此正處於同頻共振，適合輪流分享心聲與共同規劃約會",
+        collabRev: "先讓情緒降溫並各自整理想法，再以開放態度對齊期待",
+        arcPrefix: "感情走勢"
+      },
+      "學業": {
+        badge: "📚 學業占卜",
+        accent: "#7EC8FF",
+        tagBg: "#16324F",
+        keyUp: "吸收力佳、按部就班、整理重點",
+        keyRev: "容易分心、拆解目標、調整節奏",
+        adviceUp: "趁專注度高時攻克核心章節，並整理成自己的筆記框架",
+        adviceRev: "把大進度拆成 25 分鐘小段落，先補齊基礎漏洞再推進",
+        cautionUp: "留意粗心大意或過度自信而漏掉題目細節",
+        cautionRev: "避免熬夜硬撐或同時開啟太多書單導致焦慮",
+        microUp: [
+          "今天挑出一個最核心的觀念，用自己的話寫成 3 點重點摘要",
+          "把今天學到的內容用口頭向自己或同學講解一次，找出盲點",
+          "趁狀態不錯時先完成一份小練習或考古題，立即檢討錯題"
+        ],
+        microRev: [
+          "今天先把桌面與分心通知收好，完成 1 個 25 分鐘專注時段",
+          "把卡關的大目標拆成今晚能做到的最小一步，先求動起來",
+          "今天挑出 2 題最容易搞混的觀念重新對照課本定義，不貪多"
+        ],
+        collabUp: "適合分工整理重點與互相考問，彼此的強項能互補進度",
+        collabRev: "先各自釐清卡關處再討論，避免同時湧入太多意見造成混亂",
+        arcPrefix: "學習走勢"
+      },
+      "友情": {
+        badge: "🤝 友情占卜",
+        accent: "#7DCEA0",
+        tagBg: "#173B2C",
+        keyUp: "默契良好、互相支持、適合相聚",
+        keyRev: "注意界線、溫和溝通、化解誤會",
+        adviceUp: "主動邀約相聚或分享近況，讓彼此的支持成為前進動力",
+        adviceRev: "挑選輕鬆的時機把話說開，站在對方立場多一分體諒",
+        cautionUp: "別把朋友的體貼視為理所當然，適時表達感謝",
+        cautionRev: "避免在群體中傳話或因過度迎合而委屈自己",
+        microUp: [
+          "今天向一位久未深聊或幫過你的朋友道謝、問候近況",
+          "傳一張有趣的照片或迷因給好朋友，用輕鬆方式保持連結",
+          "今天主動替朋友留意一件他最近在乎的小事並順手幫忙"
+        ],
+        microRev: [
+          "今天檢視近期是否有說不出口的委屈，用溫和語氣表達需求",
+          "給彼此一點喘息空間，不急著在氣頭上要求立刻得到回應",
+          "把想溝通的重點寫下來順一遍語氣，選在合適時機平靜聊聊"
+        ],
+        collabUp: "群體默契不錯，適合一起籌備活動或互相打氣支援",
+        collabRev: "尊重彼此的步調與個人空間，有誤會直接溫和溝通",
+        arcPrefix: "友情走勢"
+      },
+      "一般": {
+        badge: "🌙 一般占卜",
+        accent: "#F4D03F",
+        tagBg: "#3A2B10",
+        keyUp: "能量流暢、順勢推進、把握契機",
+        keyRev: "盤整修正、放慢腳步、檢視盲點",
+        adviceUp: "順著現有步調果斷行動，把腦中的想法落實為具體步驟",
+        adviceRev: "先盤點手邊資源與優先順序，修正方向後再重新出發",
+        cautionUp: "注意分散精力，集中火力在最關鍵的一兩件事上",
+        cautionRev: "避免在資訊不明朗時衝動拍板或過度內耗",
+        microUp: [
+          "今天完成一件拖延已久的小事，替順遂的能量加溫",
+          "把眼前最想推進的一件事寫下第一步行動，今天就跨出它",
+          "今天留 10 分鐘記錄靈感或好狀態，抓準順風節奏往前走"
+        ],
+        microRev: [
+          "今天留出 15 分鐘安靜沉澱，排定明天最重要的 1 件優先事項",
+          "把手邊雜事列出來，先暫停非急迫項目，只留核心任務",
+          "今天早一點休息或伸展放鬆，讓疲憊的腦袋重新開機再出發"
+        ],
+        collabUp: "節奏契合，適合明確分工並一起把計畫往前推一步",
+        collabRev: "先對齊共同目標與分工規則，再開始執行能減少返工",
+        arcPrefix: "整體走勢"
+      }
+    };
+
+    function build78TarotDeck() {
+      const majorArcana = [
+        ["0. 愚者 (The Fool)", "新起點、好奇探索、勇敢跨出", "盲目衝動、忽略風險、三心二意"],
+        ["I. 魔術師 (The Magician)", "資源充足、專注施展、化念為行", "技巧受阻、過度算計、自信不足"],
+        ["II. 女祭司 (The High Priestess)", "傾聽直覺、靜觀其變、留意細節", "情緒干擾、忽視直覺、只看表面"],
+        ["III. 皇后 (The Empress)", "豐盛滋養、創作開花、溫暖收穫", "過度付出、生活失衡、創意卡關"],
+        ["IV. 皇帝 (The Emperor)", "建立秩序、穩固根基、清晰掌舵", "剛愎自用、控制過強、缺乏彈性"],
+        ["V. 教皇 (The Hierophant)", "依循經驗、求教良師、穩健學習", "墨守成規、盲目跟從、失去方向"],
+        ["VI. 戀人 (The Lovers)", "真誠契合、價值共鳴、關鍵抉擇", "內心拉扯、承諾動搖、選擇偏離"],
+        ["VII. 戰車 (The Chariot)", "鎖定目標、集中意志、跨越阻礙", "失控暴走、方向分歧、外力干擾"],
+        ["VIII. 力量 (Strength)", "溫柔堅定、耐心引導、以柔克剛", "自我懷疑、壓抑情緒、急躁失衡"],
+        ["IX. 隱者 (The Hermit)", "抽離喧囂、向內探尋、看清方向", "過度封閉、逃避人群、鑽牛角尖"],
+        ["X. 命運之輪 (Wheel of Fortune)", "時機轉動、迎來契機、順應變化", "逆風抗拒、好運擦身、循環卡關"],
+        ["XI. 正義 (Justice)", "釐清因果、客觀衡量、理性決斷", "偏頗失衡、逃避責任、過度苛求"],
+        ["XII. 倒吊人 (The Hanged Man)", "暫停腳步、轉換視角、重新審視", "無謂拖延、白費力氣、困在原地"],
+        ["XIII. 死神 (Death)", "舊局落幕、徹底蛻變、告別迎新", "抗拒結束、緊抓舊習、轉型陣痛"],
+        ["XIV. 節制 (Temperance)", "調和融會、拿捏分寸、平衡長遠", "極端失衡、缺乏耐心、步調混亂"],
+        ["XV. 惡魔 (The Devil)", "看清執念、覺察誘惑、收回主導", "渴望掙脫、鬆動執念、重拾自由"],
+        ["XVI. 高塔 (The Tower)", "打破假象、突如其來、清出虛假", "勉強硬撐、延後面對、恐懼突變"],
+        ["XVII. 星星 (The Star)", "重燃希望、溫柔療癒、清晰願景", "信心低落、感到疏離、缺乏想像"],
+        ["XVIII. 月亮 (The Moon)", "幽微暗流、不安迷霧、辨別真偽", "迷霧漸散、看清顧慮、恐懼退去"],
+        ["XIX. 太陽 (The Sun)", "明朗喜悅、活力綻放、迎來好消息", "短暫陰霾、過度樂觀、精力透支"],
+        ["XX. 審判 (Judgement)", "內在召喚、清醒覺醒、做出決定", "自我批判、遲疑迴避、錯過訊號"],
+        ["XXI. 世界 (The World)", "階段圓滿、內外整合、邁向新篇", "差臨門一腳、收尾未竟、未放舊題"]
+      ];
+
+      const minorMeanings = {
+        "權杖 (Wands)": {
+          "王牌 (Ace)": ["熱情點燃、新企圖、行動開端", "火花受阻、欠缺切入點、動力不足"],
+          "2": ["規劃起點、眺望藍圖、向外拓展", "舉棋不定、跨步遲疑、缺乏魄力"],
+          "3": ["布局初成、視野放遠、等待回響", "進展較慢、遠景與現實有落差"],
+          "4": ["階段慶祝、生活安定、踏實喜悅", "歡聚表面、根基未穩、需顧現實"],
+          "5": ["意見交鋒、良性切磋、激盪火花", "無謂爭執、內耗對立、情緒升溫"],
+          "6": ["獲得肯定、目標達陣、順風前行", "驕傲自滿、成就短暫、擔憂維持"],
+          "7": ["堅守立場、力抗挑戰、守住位置", "防禦過度、疲於應戰、孤立無援"],
+          "8": ["消息快速、節奏加快、順暢推進", "步調太快、容易失誤、計畫突變"],
+          "9": ["保持警戒、實戰經驗、穩住防線", "過度防備、身心疲憊、杯弓蛇影"],
+          "10": ["肩負重擔、責任集中、努力撐起", "過度攬責、喘不過氣、失去熱情"],
+          "侍者 (Page)": ["好奇探索、嘗試新點、行動起心", "三分鐘熱度、行事草率、缺乏持續"],
+          "騎士 (Knight)": ["果決衝刺、行動力強、熱血推進", "魯莽冒進、虎頭蛇尾、忽略他人"],
+          "皇后 (Queen)": ["溫暖自信、自然魅力、鼓舞他人", "情緒起伏、好強不服輸、藏焦慮"],
+          "國王 (King)": ["遠見果斷、主導格局、魄力行動", "強勢武斷、聽不進建議、缺彈性"]
+        },
+        "聖杯 (Cups)": {
+          "王牌 (Ace)": ["情感萌芽、心門敞開、心意流動", "情感壓抑、期待落空、內心空虛"],
+          "2": ["雙向共鳴、互相理解、真誠連結", "溝通失頻、期待不對等、距離感"],
+          "3": ["歡笑相聚、好友相伴、溫暖支持", "社交過度、小圈隔閡、熱鬧孤單"],
+          "4": ["沉思挑剔、對現狀提不起勁", "封閉自我、錯過善意、悶悶不樂"],
+          "5": ["聚焦失落、看見遺憾、需轉念", "困在舊傷、抗拒向前、忽略現有"],
+          "6": ["溫馨回憶、單純善意、熟悉安全", "過度懷舊、活在過去、缺勇氣"],
+          "7": ["選項紛陳、幻想交織、分辨可行", "白日夢多、迷失假象、難做選擇"],
+          "8": ["毅然轉身、離開不合、尋找深意", "逃避責任、走得猶豫、仍有牽掛"],
+          "9": ["願望成真、內心滿足、自在富足", "過度自滿、貪圖享樂、忽略深層"],
+          "10": ["圓滿和諧、歸屬感強、溫馨共鳴", "理想落差、表面和諧、暗藏心事"],
+          "侍者 (Page)": ["細膩敏感、善意靠近、浪漫想像", "玻璃心、情緒化、容易想太多"],
+          "騎士 (Knight)": ["跟隨心意、溫柔浪漫、真誠邀約", "過度理想、承諾不實、情緒擺盪"],
+          "皇后 (Queen)": ["同理心強、直覺敏銳、溫柔接住", "共情耗竭、界線模糊、受環境影響"],
+          "國王 (King)": ["情感成熟、沉穩包容、內在平靜", "壓抑感受、表面冷靜、情緒暗湧"]
+        },
+        "寶劍 (Swords)": {
+          "王牌 (Ace)": ["靈光乍現、理智破局、看清核心", "思緒混亂、話語太硬、過度分析"],
+          "2": ["迴避抉擇、僵持觀望、暫不表態", "僵局打破、面對真相、內心拉扯"],
+          "3": ["直白刺痛、正視失望、需要療癒", "傷口癒合、放下怨懟、或揭舊疤"],
+          "4": ["休整沉澱、暫停紛擾、喘息充電", "強撐不休、被迫停下、注意耗損"],
+          "5": ["爭贏道理、留意算計、注意和氣", "休兵止損、權衡得失、不甘退讓"],
+          "6": ["平緩過渡、離開風暴、穩步移動", "過渡受阻、心留舊波、跌跌撞撞"],
+          "7": ["講求策略、低調行事、留一手", "破綻浮現、自作聰明、坦白面對"],
+          "8": ["自我設限、擔憂困住、出路仍在", "鬆開枷鎖、看清選擇、減少恐懼"],
+          "9": ["深夜焦慮、過度擔憂、影響作息", "憂慮緩解、願意求助、負面循環"],
+          "10": ["階段句點、壓力觸底、迎向曙光", "餘波未平、抗拒結束、翻篇重來"],
+          "侍者 (Page)": ["機警敏銳、愛發問、留意新訊", "口無遮攔、捕風捉影、急求證惹議"],
+          "騎士 (Knight)": ["鋒芒畢露、行動迅速、直來直往", "急躁冒進、言語犀利、忽略承受"],
+          "皇后 (Queen)": ["清醒理性、界線分明、客觀剖析", "冷漠挑剔、防衛心強、難以靠近"],
+          "國王 (King)": ["思維清晰、公正果決、原則定調", "死守規則、缺同理心、決策生硬"]
+        },
+        "錢幣 (Pentacles)": {
+          "王牌 (Ace)": ["務實契機、種子落地、累積成果", "機會擦身、起步緩慢、擔憂回報"],
+          "2": ["靈活調度、時間精力、動態平衡", "蠟燭兩頭、收支失衡、顧此失彼"],
+          "3": ["分工合作、打磨細節、協作質感", "配合卡關、缺乏共識、品質難升"],
+          "4": ["守財護本、重視安全、防抓太緊", "過度吝嗇、害怕失去、患得患失"],
+          "5": ["資源匱乏、孤立無援、尋求協助", "困境轉機、接受幫忙、不再硬扛"],
+          "6": ["有來有往、資源流通、付出公平", "施受失衡、條件給予、計較對等"],
+          "7": ["耐心等待、評估投入、觀察發芽", "失去耐心、急看結果、微調方向"],
+          "8": ["專注精進、反覆練習、踏實累積", "機械重複、失去熱情、細節拖慢"],
+          "9": ["獨立豐足、從容自在、靠己收穫", "看似光鮮、內心孤獨、仍需省思"],
+          "10": ["長遠穩固、制度傳承、延續基礎", "現實壓力、傳承分歧、盤點長遠"],
+          "侍者 (Page)": ["踏實好學、從基礎起、累積技能", "分心拖延、缺乏耐心、厭煩細節"],
+          "騎士 (Knight)": ["腳踏實地、勤懇可靠、穩步推進", "步調過慢、過於固執、轉身不易"],
+          "皇后 (Queen)": ["照顧周到、經營生活、務實溫暖", "過度操勞、忽略自我、困於瑣事"],
+          "國王 (King)": ["穩健富足、資源整合、長線眼光", "過於功利、固守成規、只看數字"]
+        }
+      };
+
+      const deck = [];
+      majorArcana.forEach(([name, upright, reversed], idx) => {
+        deck.push({ id: idx, name, upright, reversed });
+      });
+
+      let cardId = 22;
+      Object.entries(minorMeanings).forEach(([suitName, ranksObj]) => {
+        Object.entries(ranksObj).forEach(([rankName, [upright, reversed]]) => {
+          deck.push({
+            id: cardId,
+            name: `${suitName} ${rankName}`,
+            upright,
+            reversed
+          });
+          cardId += 1;
+        });
+      });
+
+      return deck;
+    }
+
+    const FULL_DECK = build78TarotDeck();
+
+    function getTheme(topic) {
+      return TOPIC_THEMES[topic] || TOPIC_THEMES["一般"];
+    }
+
+    function buildTopicReading(card, isUpright, topic) {
+      const theme = getTheme(topic);
+      const baseMeaning = isUpright ? card.upright : card.reversed;
+      const topicKey = isUpright ? theme.keyUp : theme.keyRev;
+      return `• 牌義重點：${baseMeaning}\n• ${theme.badge}重點：${topicKey}`;
+    }
+
+    function pickMicroAction(theme, isUp, seedIndex = 0) {
+      const pool = isUp ? theme.microUp : theme.microRev;
+      if (Array.isArray(pool) && pool.length > 0) {
+        const idx = Math.abs(Number(seedIndex) || 0) % pool.length;
+        return pool[idx];
+      }
+      return isUp ? theme.adviceUp : theme.adviceRev;
+    }
+
+    function buildSingleCardSummary(cardItem, topic) {
+      if (!cardItem || !cardItem.card) return "";
+      const theme = getTheme(topic);
+      const isUp = Boolean(cardItem.is_upright);
+      const cardObj = cardItem.card;
+      const coreMeaning = isUp ? cardObj.upright : cardObj.reversed;
+      const statusHint = isUp
+        ? `正位顯化｜${theme.arcPrefix}能量順暢，適合直接推進`
+        : `逆位提醒｜${theme.arcPrefix}出現微調訊號，先釐清再行動`;
+      const advice = isUp ? theme.adviceUp : theme.adviceRev;
+      const caution = isUp ? theme.cautionUp : theme.cautionRev;
+      const microAction = pickMicroAction(theme, isUp, cardObj.id);
+
+      return [
+        `🔮 單張牌陣重點總結（${theme.badge}）`,
+        `• 核心牌面：${cardObj.name}(${cardItem.orientation}) — ${coreMeaning}`,
+        `• 能量狀態：${statusHint}`,
+        `• 💡 未來建議：${advice}`,
+        `• ⚠️ 需要注意：${caution}`,
+        `• 🎯 近期微行動：${microAction}`
+      ].join("\n");
+    }
+
+    function buildThreeCardSummary(cardsInfo, topic) {
+      if (!Array.isArray(cardsInfo) || cardsInfo.length < 3) return "";
+      const [pastItem, presentItem, futureItem] = cardsInfo;
+      const theme = getTheme(topic);
+      const arcPrefix = theme.arcPrefix;
+
+      const uprightCount = cardsInfo.filter((item) => item.is_upright).length;
+      let trendPoint = "";
+      if (uprightCount === 3) {
+        trendPoint = `全正位｜${arcPrefix}連貫順暢，能量自然向前`;
+      } else if (uprightCount === 0) {
+        trendPoint = `全逆位｜${arcPrefix}深層盤整，先放慢腳步釐清盲點`;
+      } else {
+        trendPoint = `正逆交錯｜${arcPrefix}推進與調整並行，抓準轉折微調`;
+      }
+
+      const futureAdvice = futureItem.is_upright ? theme.adviceUp : theme.adviceRev;
+      const presentCaution = presentItem.is_upright ? theme.cautionUp : theme.cautionRev;
+      const seedIdx = (futureItem.card && typeof futureItem.card.id === "number")
+        ? futureItem.card.id
+        : uprightCount;
+      const microAction = pickMicroAction(theme, futureItem.is_upright, seedIdx);
+
+      return [
+        `🔮 三張牌陣重點總結（${theme.badge}）`,
+        `• 走勢脈絡：${pastItem.card.name}(${pastItem.orientation}) → ${presentItem.card.name}(${presentItem.orientation}) → ${futureItem.card.name}(${futureItem.orientation})`,
+        `• 能量趨勢：${trendPoint}`,
+        `• 💡 未來建議：${futureAdvice}（呼應【未來】${futureItem.card.name}）`,
+        `• ⚠️ 需要注意：${presentCaution}（留意【現在】${presentItem.card.name}的訊號）`,
+        `• 🎯 近期微行動：${microAction}`
+      ].join("\n");
+    }
+
+    function buildMultiplayerGroupSummary(players, playerResults, topic) {
+      if (!Array.isArray(players) || players.length < 2) return "";
+      const theme = getTheme(topic);
+      const entries = [];
+
+      players.forEach((p) => {
+        const pCards = playerResults && Array.isArray(playerResults[p]) ? playerResults[p] : [];
+        if (pCards.length > 0 && pCards[0] && pCards[0].card) {
+          entries.push({ player: p, item: pCards[0] });
+        }
+      });
+
+      if (entries.length === 0) return "";
+
+      const total = entries.length;
+      const uprightCount = entries.filter((e) => Boolean(e.item.is_upright)).length;
+      let groupEnergy = "";
+      if (uprightCount === total) {
+        groupEnergy = `全體正位（${uprightCount}/${total}）｜群體${theme.arcPrefix}共振順暢，適合攜手推進`;
+      } else if (uprightCount === 0) {
+        groupEnergy = `全體逆位（0/${total}）｜各自處於盤整期，先彼此體諒再協調步調`;
+      } else {
+        groupEnergy = `正逆交錯（正位 ${uprightCount}／逆位 ${total - uprightCount}）｜彼此節奏互補，宜多交流對齊想法`;
+      }
+
+      const rosterLine = entries
+        .map((e) => `${e.player}：${e.item.card.name}(${e.item.orientation})`)
+        .join(" ｜ ");
+      const majorityUpright = uprightCount >= Math.ceil(total / 2);
+      const sharedAdvice = majorityUpright ? theme.adviceUp : theme.adviceRev;
+      const sharedCaution = majorityUpright ? theme.cautionUp : theme.cautionRev;
+      const collabHint = majorityUpright ? theme.collabUp : theme.collabRev;
+      const microAction = pickMicroAction(theme, majorityUpright, total + uprightCount);
+
+      return [
+        `🔮 多人牌陣整體總結（${theme.badge} · 共 ${total} 人）`,
+        `• 牌面一覽：${rosterLine}`,
+        `• 群體氛圍：${groupEnergy}`,
+        `• 🤝 互動建議：${collabHint}`,
+        `• 💡 未來建議：${sharedAdvice}`,
+        `• ⚠️ 需要注意：${sharedCaution}`,
+        `• 🎯 近期微行動：${microAction}`
+      ].join("\n");
+    }
+
+    function buildSpreadSummary(mode, cardsInfo, topic) {
+      if (!Array.isArray(cardsInfo) || cardsInfo.length === 0) return "";
+      if (mode === "single_3" && cardsInfo.length >= 3) {
+        return buildThreeCardSummary(cardsInfo, topic);
+      }
+      return buildSingleCardSummary(cardsInfo[0], topic);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==========================================
+    // 1. 自訂彈窗工具（不使用 alert / confirm）
+    // ==========================================
+    function showModalDialog({ title, message, buttons }) {
+      const modal = document.getElementById("dialogModal");
+      const titleEl = document.getElementById("dialogTitle");
+      const msgEl = document.getElementById("dialogMessage");
+      const actionsEl = document.getElementById("dialogActions");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      actionsEl.innerHTML = "";
+
+      buttons.forEach((btn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = btn.label;
+        b.className = btn.className || "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gold text-midnight hover:bg-goldhover cursor-pointer";
+        b.addEventListener("click", () => {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          if (typeof btn.onClick === "function") btn.onClick();
+        });
+        actionsEl.appendChild(b);
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function showNotice(title, message, onClose = null) {
+      showModalDialog({
+        title,
+        message,
+        buttons: [
+          {
+            label: "知道了",
+            className: "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gold text-midnight hover:bg-goldhover cursor-pointer",
+            onClick: onClose
+          }
+        ]
+      });
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      showModalDialog({
+        title,
+        message,
+        buttons: [
+          {
+            label: "取消",
+            className: "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cardstage text-lavender border border-lavender/30 hover:text-ivory cursor-pointer"
+          },
+          {
+            label: "確定",
+            className: "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-crimson text-ivory hover:opacity-90 cursor-pointer",
+            onClick: onConfirm
+          }
+        ]
+      });
+    }
+
+    // ==========================================
+    // 2. 2D 角色主持人：占卜師 ‧ 露娜 (Luna)
+    // ==========================================
+    class LunaHost2D {
+      constructor(canvasId, moodPillId, speechId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext("2d");
+        this.moodPill = document.getElementById(moodPillId);
+        this.speechEl = document.getElementById(speechId);
+
+        this.state = "welcome"; // welcome | topic_selected | drawing | revealing
+        this.accentColor = "#F4D03F";
+        this.time = 0;
+        this.circleAngle = 0;
+        this.blinkTimer = 0;
+        this.isBlinking = false;
+        this.isSensing = false;
+        this.sensingSlot = null;
+        this.gazeTargetX = 0;
+        this.gazeTargetY = 0;
+        this.gazeX = 0;
+        this.gazeY = 0;
+        this.sparkleBurst = [];
+        this.motes = this.createMotes();
+
+        this.resizeCanvas();
+        window.addEventListener("resize", () => this.resizeCanvas());
+        this.canvas.addEventListener("click", () => this.onTapLuna());
+
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
+      }
+
+      resizeCanvas() {
+        const isDesktop = window.innerWidth >= 1024;
+        const cssW = isDesktop ? 210 : 124;
+        const cssH = isDesktop ? 236 : 140;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.cssW = cssW;
+        this.cssH = cssH;
+        this.canvas.style.width = `${cssW}px`;
+        this.canvas.style.height = `${cssH}px`;
+        this.canvas.width = Math.round(cssW * dpr);
+        this.canvas.height = Math.round(cssH * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      createMotes() {
+        return Array.from({ length: 14 }, (_, i) => ({
+          angle: (i / 14) * Math.PI * 2,
+          radiusX: 48 + (i % 4) * 14,
+          radiusY: 22 + (i % 3) * 14,
+          speed: 0.008 + (i % 5) * 0.0025,
+          size: 2 + (i % 3) * 1.1,
+          isLeaf: i % 3 === 0,
+          phase: i * 0.7
+        }));
+      }
+
+      setMood(state, speechText = null, accentColor = null) {
+        this.state = state;
+        if (state !== "drawing") {
+          this.setSensing(false, null);
+        }
+        if (accentColor) this.accentColor = accentColor;
+
+        const labels = {
+          welcome: "✦ 靜候旅人 ✦",
+          topic_selected: "🌿 凝神感應 ✦",
+          drawing: "☾ 專注抽牌 ✦",
+          revealing: "✨ 星光揭曉 ✦"
+        };
+        if (this.moodPill) {
+          this.moodPill.textContent = labels[state] || "✦ 星月秘境 ✦";
+          this.moodPill.style.borderColor = this.accentColor;
+          this.moodPill.style.color = this.accentColor;
+        }
+        if (speechText && this.speechEl) {
+          this.speechEl.textContent = speechText;
+        }
+        this.spawnSparkles(8, this.accentColor);
+      }
+
+      setSensing(active, slotNumber = null, normX = 0) {
+        this.isSensing = Boolean(active);
+        this.sensingSlot = slotNumber;
+        if (active) {
+          const isDesktop = window.innerWidth >= 1024;
+          this.gazeTargetX = isDesktop ? 1.8 : Math.max(-1.6, Math.min(1.6, normX * 1.6));
+          this.gazeTargetY = 1.6;
+          if (this.moodPill && this.state === "drawing") {
+            this.moodPill.textContent = slotNumber ? `✨ 感應第 ${slotNumber} 號牌 ✦` : "✨ 星芒感應中 ✦";
+          }
+          if (Math.random() < 0.35) {
+            this.spawnSparkles(2, this.accentColor);
+          }
+        } else {
+          this.gazeTargetX = 0;
+          this.gazeTargetY = 0;
+          if (this.moodPill && this.state === "drawing") {
+            this.moodPill.textContent = "☾ 專注抽牌 ✦";
+          }
+        }
+      }
+
+      onTapLuna() {
+        const idleQuotes = {
+          welcome: "夜露滋養了青藤，挑一個你最在意的占卜主題吧。",
+          topic_selected: "能量已隨你的主題流動，別急，聽聽內心的聲音。",
+          drawing: "每張牌背都藏著不同的訊息，憑直覺點選吧。",
+          revealing: "牌面已經顯現，試著把關鍵詞對照眼前的處境。"
+        };
+        this.spawnSparkles(12, this.accentColor);
+        if (this.speechEl) {
+          this.speechEl.textContent = idleQuotes[this.state] || "星光正照亮你的前路。";
+        }
+      }
+
+      spawnSparkles(count = 10, color = "#F4D03F") {
+        const cx = (this.cssW || 180) * 0.5;
+        const cy = (this.cssH || 200) * 0.45;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 2.4;
+          this.sparkleBurst.push({
+            x: cx + (Math.random() - 0.5) * 34,
+            y: cy + (Math.random() - 0.5) * 34,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.4,
+            size: 2.2 + Math.random() * 2.4,
+            life: 1,
+            color
+          });
+        }
+      }
+
+      drawStar(ctx, cx, cy, spikes, outerR, innerR, fillStyle) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+
+      loop() {
+        this.time += 0.032;
+        this.circleAngle += this.isSensing ? 0.034 : 0.008;
+        this.blinkTimer += 0.032;
+        this.gazeX += (this.gazeTargetX - this.gazeX) * 0.14;
+        this.gazeY += (this.gazeTargetY - this.gazeY) * 0.14;
+
+        if (!this.isBlinking && this.blinkTimer > 2.8) {
+          this.isBlinking = true;
+          this.blinkTimer = 0;
+        } else if (this.isBlinking && this.blinkTimer > 0.14) {
+          this.isBlinking = false;
+          this.blinkTimer = 0;
+        }
+
+        this.render();
+        requestAnimationFrame(this.loop);
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const w = this.cssW;
+        const h = this.cssH;
+        const s = Math.min(w / 210, h / 236);
+
+        ctx.clearRect(0, 0, w, h);
+
+        const auraGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 8 * s, w * 0.5, h * 0.5, w * 0.58);
+        auraGrad.addColorStop(0, this.isSensing ? `${this.accentColor}59` : `${this.accentColor}33`);
+        auraGrad.addColorStop(0.6, this.isSensing ? "rgba(88, 214, 141, 0.18)" : "rgba(88, 214, 141, 0.08)");
+        auraGrad.addColorStop(1, "rgba(18, 9, 30, 0)");
+        ctx.fillStyle = auraGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.46);
+        ctx.rotate(this.circleAngle);
+        ctx.strokeStyle = this.isSensing ? `${this.accentColor}99` : `${this.accentColor}44`;
+        ctx.lineWidth = this.isSensing ? 1.5 : 1;
+        ctx.setLineDash([4 * s, 4 * s]);
+        ctx.beginPath();
+        ctx.arc(0, 0, (this.isSensing ? 60 : 56) * s, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const floatY = Math.sin(this.time * 1.4) * 3.5 * s;
+        const swayX = Math.cos(this.time * 0.9) * 2.2 * s;
+        const cx = w * 0.5 + swayX;
+        const baseY = h * 0.56 + floatY;
+
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.scale(s, s);
+
+        const hairGrad = ctx.createLinearGradient(0, -68, 0, 52);
+        hairGrad.addColorStop(0, "#4A2574");
+        hairGrad.addColorStop(0.55, "#2C154B");
+        hairGrad.addColorStop(1, "#180B2E");
+        ctx.fillStyle = hairGrad;
+        ctx.beginPath();
+        ctx.moveTo(-34, -46);
+        ctx.quadraticCurveTo(-48, 4, -38, 48);
+        ctx.quadraticCurveTo(-18, 38, -12, 46);
+        ctx.lineTo(12, 46);
+        ctx.quadraticCurveTo(18, 38, 38, 48);
+        ctx.quadraticCurveTo(48, 4, 34, -46);
+        ctx.closePath();
+        ctx.fill();
+
+        const cloakGrad = ctx.createLinearGradient(0, 14, 0, 66);
+        cloakGrad.addColorStop(0, "#2E184E");
+        cloakGrad.addColorStop(1, "#170C29");
+        ctx.fillStyle = cloakGrad;
+        ctx.beginPath();
+        ctx.moveTo(-44, 64);
+        ctx.quadraticCurveTo(-36, 18, -16, 14);
+        ctx.lineTo(16, 14);
+        ctx.quadraticCurveTo(36, 18, 44, 64);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#58D68D";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-22, 20);
+        ctx.quadraticCurveTo(0, 34, 22, 20);
+        ctx.stroke();
+
+        ctx.fillStyle = this.accentColor;
+        ctx.beginPath();
+        ctx.arc(0, 31, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#F7D9C4";
+        ctx.fillRect(-6, 6, 12, 12);
+
+        ctx.fillStyle = "#FCE3D2";
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 23, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 133, 179, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(-13, -8, 5, 3, 0, 0, Math.PI * 2);
+        ctx.ellipse(13, -8, 5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const eyeY = -15;
+        if (this.isBlinking) {
+          ctx.strokeStyle = "#24113B";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-14, eyeY);
+          ctx.lineTo(-5, eyeY);
+          ctx.moveTo(5, eyeY);
+          ctx.lineTo(14, eyeY);
+          ctx.stroke();
+        } else {
+          const irisColor = this.isSensing ? this.accentColor : (this.state === "drawing" ? "#58D68D" : "#8E54E9");
+          [-9.5, 9.5].forEach((ex) => {
+            ctx.fillStyle = "#1E0F33";
+            ctx.beginPath();
+            ctx.ellipse(ex, eyeY, 4.5, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = irisColor;
+            ctx.beginPath();
+            ctx.arc(ex + this.gazeX, eyeY + 0.5 + this.gazeY, this.isSensing ? 3.5 : 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#F8F9F9";
+            ctx.beginPath();
+            ctx.arc(ex - 1.2 + this.gazeX * 0.8, eyeY - 1.5 + this.gazeY * 0.8, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        ctx.strokeStyle = "#3A1C61";
+        ctx.lineWidth = 1.8;
+        const browLift = this.state === "drawing" ? -2.5 : 0;
+        ctx.beginPath();
+        ctx.moveTo(-14, -23 + browLift);
+        ctx.quadraticCurveTo(-9, -26 + browLift, -5, -23);
+        ctx.moveTo(5, -23);
+        ctx.quadraticCurveTo(9, -26 + browLift, 14, -23 + browLift);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#C95B7A";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        if (this.state === "revealing") {
+          ctx.arc(0, -5, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        } else {
+          ctx.arc(0, -6, 4.2, 0.2 * Math.PI, 0.8 * Math.PI);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#5B2E91";
+        ctx.beginPath();
+        ctx.moveTo(-25, -18);
+        ctx.quadraticCurveTo(-24, -44, 0, -44);
+        ctx.quadraticCurveTo(24, -44, 25, -18);
+        ctx.quadraticCurveTo(16, -28, 7, -14);
+        ctx.quadraticCurveTo(2, -26, -6, -13);
+        ctx.quadraticCurveTo(-15, -27, -25, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = this.accentColor;
+        ctx.beginPath();
+        ctx.arc(0, -45, 5.5, 0.2 * Math.PI, 1.8 * Math.PI);
+        ctx.arc(2.5, -45, 4.2, 1.75 * Math.PI, 0.25 * Math.PI, true);
+        ctx.fill();
+
+        this.drawStar(ctx, 0, -53, 4, 5, 2, "#F9E79F");
+
+        ctx.restore();
+
+        this.motes.forEach((m) => {
+          m.angle += m.speed * (this.isSensing ? 2.1 : 1);
+          const mx = w * 0.5 + Math.cos(m.angle) * m.radiusX * s;
+          const my = h * 0.48 + Math.sin(m.angle) * m.radiusY * s + Math.sin(this.time + m.phase) * 3 * s;
+
+          if (m.isLeaf) {
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(m.angle);
+            ctx.fillStyle = "rgba(88, 214, 141, 0.72)";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, m.size * 1.4 * s, m.size * 0.75 * s, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            this.drawStar(ctx, mx, my, 4, m.size * 1.3 * s, m.size * 0.5 * s, `${this.accentColor}CC`);
+          }
+        });
+
+        for (let i = this.sparkleBurst.length - 1; i >= 0; i--) {
+          const p = this.sparkleBurst[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.03;
+          if (p.life <= 0) {
+            this.sparkleBurst.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          this.drawStar(ctx, p.x, p.y, 4, p.size * 1.4, p.size * 0.5, p.color);
+          ctx.restore();
+        }
+      }
+    }
+
+    // ==========================================
+    // 3. 主應用程式：塔羅占卜室聊天與流程控制器
+    // ==========================================
+    class TarotChatApp {
+      constructor() {
+        this.deck = FULL_DECK;
+        this.historyRecords = this.loadHistory();
+        this.luna = new LunaHost2D("lunaCanvas", "lunaMoodPill", "lunaSpeech");
+
+        this.chatMessagesEl = document.getElementById("chatMessages");
+        this.chatScrollArea = document.getElementById("chatScrollArea");
+        this.controlDockEl = document.getElementById("controlDock");
+        this.topicBadgeEl = document.getElementById("topicBadge");
+
+        this.bindGlobalEvents();
+        this.resetSession();
+        this.startWelcomeFlow();
+      }
+
+      startWelcomeFlow() {
+        this.resetSession();
+        this.chatMessagesEl.innerHTML = "";
+        this.luna.setMood(
+          "welcome",
+          "✨ 歡迎踏入星月秘境，旅人。請先選擇你想探索的占卜主題：",
+          "#F4D03F"
+        );
+        this.addMessage(
+          "🔮 占卜師 ‧ 露娜",
+          "✨ 歡迎踏入星月秘境，旅人。\n夜幕垂下星辰，青藤攀上石柱，78張神諭牌已靜候多時。\n請先選擇你想探索的占卜主題：",
+          { accentColor: "#F4D03F" }
+        );
+        this.showTopicButtons();
+      }
+
+      showTopicButtons() {
+        this.clearControls();
+
+        const title = document.createElement("div");
+        title.className = "text-center text-xs sm:text-sm font-bold text-gold mb-2.5";
+        title.textContent = "✦ 🌿 第一步：選擇占卜主題 🌿 ✦";
+        this.controlDockEl.appendChild(title);
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto";
+
+        const topics = [
+          { label: "💕 愛情占卜", value: "愛情", accent: "#FF85B3" },
+          { label: "📚 學業占卜", value: "學業", accent: "#7EC8FF" },
+          { label: "🤝 友情占卜", value: "友情", accent: "#7DCEA0" },
+          { label: "🌙 一般占卜", value: "一般", accent: "#F4D03F" }
+        ];
+
+        topics.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = t.label;
+          btn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-midnight shadow hover:opacity-95 active:scale-[0.98] transition cursor-pointer";
+          btn.style.backgroundColor = t.accent;
+          btn.addEventListener("click", () => this.selectTopic(t.value, t.label));
+          grid.appendChild(btn);
+        });
+
+        this.controlDockEl.appendChild(grid);
+      }
+
+      selectTopic(topicVal, topicLabel) {
+        this.topic = topicVal;
+        this.applyTopicBadge();
+        const accent = this.getAccent();
+
+        this.luna.setMood(
+          "topic_selected",
+          `已為你開啟【${topicLabel}】專屬能量場，請選擇牌陣模式。`,
+          accent
+        );
+        this.addMessage("旅人", `我想進行【${topicLabel}】。`, { isUser: true, accentColor: accent });
+        this.addMessage(
+          "🔮 占卜師 ‧ 露娜",
+          `已為你開啟【${topicLabel}】專屬能量場，解讀將聚焦於此領域。\n接下來請選擇占卜模式：`,
+          { accentColor: accent }
+        );
+        this.showModeButtons();
+      }
+
+      showModeButtons() {
+        this.clearControls();
+        const accent = this.getAccent();
+
+        const title = document.createElement("div");
+        title.className = "text-center text-xs sm:text-sm font-bold mb-2.5";
+        title.style.color = accent;
+        title.textContent = `✦ 🌿 第二步（${this.topic}）：選擇牌陣模式 🌿 ✦`;
+        this.controlDockEl.appendChild(title);
+
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto";
+
+        const modes = [
+          { label: "單人主題占卜 (1張)", code: "single_1" },
+          { label: "過去/現在/未來 (3張)", code: "single_3" },
+          { label: "多人占卜 (2～6人)", code: "multi" }
+        ];
+
+        modes.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = m.label;
+          btn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-midnight shadow hover:opacity-95 active:scale-[0.98] transition cursor-pointer";
+          btn.style.backgroundColor = accent;
+          btn.addEventListener("click", () => this.selectMode(m.code, m.label));
+          row.appendChild(btn);
+        });
+
+        this.controlDockEl.appendChild(row);
+      }
+
+      selectMode(modeCode, modeText) {
+        this.mode = modeCode;
+        const accent = this.getAccent();
+        this.addMessage("旅人", `選擇模式：${modeText}`, { isUser: true, accentColor: accent });
+
+        if (modeCode === "single_1" || modeCode === "single_3") {
+          this.numPlayers = 1;
+          this.askPlayerNames();
+        } else {
+          this.askMultiplayerCount();
+        }
+      }
+
+      addMessage(sender, text, { isUser = false, cardEntries = null, accentColor = "#F4D03F" } = {}) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `flex w-full bubble-anim ${isUser ? "justify-end" : "justify-start"}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = `max-w-[92%] sm:max-w-[86%] rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-md border ${
+          isUser ? "bg-userbubble" : "bg-parlor/95"
+        }`;
+        bubble.style.borderColor = isUser ? "#58D68D" : accentColor;
+
+        const headerRow = document.createElement("div");
+        headerRow.className = "flex items-center justify-between gap-2 mb-1";
+
+        const senderEl = document.createElement("div");
+        senderEl.className = "text-xs font-bold";
+        senderEl.style.color = isUser ? "#58D68D" : accentColor;
+        senderEl.textContent = sender;
+        headerRow.appendChild(senderEl);
+
+        if (!isUser && text) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.textContent = "📋 複製";
+          copyBtn.title = "複製此則占卜解讀";
+          copyBtn.className = "px-2 py-0.5 rounded-lg text-[11px] font-bold bg-cardstage/90 text-goldsoft border border-gold/30 hover:border-gold hover:text-gold transition cursor-pointer shrink-0";
+          copyBtn.addEventListener("click", () => {
+            this.copyTextToClipboard(`${sender}\n${text}`, copyBtn);
+          });
+          headerRow.appendChild(copyBtn);
+        }
+
+        bubble.appendChild(headerRow);
+
+        if (Array.isArray(cardEntries) && cardEntries.length > 0) {
+          const stage = document.createElement("div");
+          stage.className = "my-2 p-2.5 rounded-xl bg-cardstage border-2 flex flex-wrap items-center justify-center gap-3";
+          stage.style.borderColor = accentColor;
+
+          cardEntries.forEach((entry, idx) => {
+            const cardEl = this.createTarotSvgCard(entry, accentColor, idx);
+            stage.appendChild(cardEl);
+          });
+          bubble.appendChild(stage);
+        }
+
+        const textEl = document.createElement("div");
+        textEl.className = "text-xs sm:text-sm text-ivory leading-relaxed whitespace-pre-line break-words";
+        textEl.textContent = text;
+        bubble.appendChild(textEl);
+
+        wrapper.appendChild(bubble);
+        this.chatMessagesEl.appendChild(wrapper);
+        this.scrollToBottom();
+      }
+
+      createTarotSvgCard(entry, accentColor, revealIndex = 0) {
+        const container = document.createElement("div");
+        container.className = "tarot-svg-card";
+        container.style.animationDelay = `${revealIndex * 0.16}s`;
+
+        const isUp = Boolean(entry.is_upright);
+        const rawName = String(entry.card_name || "");
+        const shortName = rawName.includes(" ") ? rawName.split(" ").slice(1).join(" ") : rawName;
+        const posLabel = entry.position ? entry.position.replace(/[【】]/g, "") : "";
+        const statusText = isUp ? "✦ 正位 ✦" : "↻ 逆位 ↻";
+        const statusColor = isUp ? accentColor : "#FF85B3";
+        const nameColor = isUp ? "#F8F9F9" : "#E5C6F5";
+        const emblemTransform = isUp ? "" : 'transform="rotate(180 73 122)"';
+
+        let emblemSvg = `
+          <circle cx="73" cy="122" r="28" fill="none" stroke="${accentColor}" stroke-width="1.3" stroke-dasharray="4 3" />
+          <circle cx="73" cy="122" r="19" fill="none" stroke="#58D68D" stroke-width="1" />
+          <polygon points="73,95 80,114 99,114 84,126 89,144 73,133 57,144 62,126 47,114 66,114" fill="none" stroke="${accentColor}" stroke-width="1.2" />
+          <circle cx="73" cy="122" r="4" fill="${accentColor}" />
+        `;
+        if (rawName.includes("權杖")) {
+          emblemSvg = `
+            <circle cx="73" cy="122" r="27" fill="none" stroke="#FF9F43" stroke-width="1.1" stroke-dasharray="3 3" />
+            <line x1="73" y1="93" x2="73" y2="151" stroke="#F4D03F" stroke-width="3" stroke-linecap="round" />
+            <path d="M73 102 C63 112, 83 122, 73 136 C64 142, 81 147, 73 151" fill="none" stroke="#58D68D" stroke-width="1.6" />
+            <path d="M73 88 C79 95, 78 102, 73 105 C68 102, 67 95, 73 88 Z" fill="#FF85B3" />
+          `;
+        } else if (rawName.includes("聖杯")) {
+          emblemSvg = `
+            <circle cx="73" cy="122" r="27" fill="none" stroke="#7EC8FF" stroke-width="1.1" stroke-dasharray="3 3" />
+            <path d="M56 104 H90 C89 121, 81 128, 73 128 C65 128, 57 121, 56 104 Z" fill="none" stroke="#7EC8FF" stroke-width="1.8" />
+            <line x1="73" y1="128" x2="73" y2="144" stroke="#F4D03F" stroke-width="2" />
+            <line x1="61" y1="144" x2="85" y2="144" stroke="#F4D03F" stroke-width="2" stroke-linecap="round" />
+            <path d="M62 112 Q73 116 84 112" fill="none" stroke="#58D68D" stroke-width="1.2" />
+          `;
+        } else if (rawName.includes("寶劍")) {
+          emblemSvg = `
+            <circle cx="73" cy="122" r="27" fill="none" stroke="#C39BD3" stroke-width="1.1" stroke-dasharray="3 3" />
+            <polygon points="73,90 77,132 69,132" fill="#F8F9F9" />
+            <line x1="59" y1="133" x2="87" y2="133" stroke="#F4D03F" stroke-width="2.4" stroke-linecap="round" />
+            <line x1="73" y1="133" x2="73" y2="147" stroke="#F4D03F" stroke-width="2.2" />
+            <circle cx="73" cy="149" r="2.5" fill="#58D68D" />
+          `;
+        } else if (rawName.includes("錢幣")) {
+          emblemSvg = `
+            <circle cx="73" cy="122" r="26" fill="rgba(244,208,63,0.08)" stroke="#F4D03F" stroke-width="1.8" />
+            <circle cx="73" cy="122" r="21" fill="none" stroke="#58D68D" stroke-width="1" />
+            <polygon points="73,102 78,117 93,117 81,126 85,140 73,131 61,140 65,126 53,117 68,117" fill="none" stroke="#F4D03F" stroke-width="1.3" />
+          `;
+        }
+
+        const uid = `cardGrad_${entry.card_id}_${revealIndex}_${Math.floor(Math.random() * 10000)}`;
+        container.innerHTML = `
+          <svg viewBox="0 0 146 238" width="146" height="238" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#271445" />
+                <stop offset="52%" stop-color="#150A26" />
+                <stop offset="100%" stop-color="#0D0618" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="146" height="238" rx="15" fill="url(#${uid})" />
+            <rect x="6" y="6" width="134" height="226" rx="11" fill="none" stroke="${accentColor}" stroke-width="1.4" />
+            <rect x="11" y="11" width="124" height="216" rx="8" fill="none" stroke="#58D68D" stroke-width="0.85" stroke-opacity="0.7" />
+            <circle cx="14" cy="14" r="2" fill="#F4D03F" />
+            <circle cx="132" cy="14" r="2" fill="#F4D03F" />
+            <circle cx="14" cy="224" r="2" fill="#F4D03F" />
+            <circle cx="132" cy="224" r="2" fill="#F4D03F" />
+
+            <text x="73" y="29" text-anchor="middle" fill="#F4D03F" font-size="11" font-weight="700">☾ 🌿 ☽</text>
+            ${posLabel ? `<text x="73" y="45" text-anchor="middle" fill="#F9E79F" font-size="10.5" font-weight="700">【${posLabel}】</text>` : ""}
+            <text x="73" y="${posLabel ? "62" : "52"}" text-anchor="middle" fill="${statusColor}" font-size="11.5" font-weight="700">${statusText}</text>
+
+            <g ${emblemTransform}>
+              ${emblemSvg}
+            </g>
+
+            <line x1="24" y1="172" x2="122" y2="172" stroke="${accentColor}" stroke-width="0.8" stroke-opacity="0.5" />
+            <text x="73" y="193" text-anchor="middle" fill="${nameColor}" font-size="11.5" font-weight="700">${shortName}</text>
+            <text x="73" y="216" text-anchor="middle" fill="#58D68D" font-size="10">✿ ✦ ✿</text>
+          </svg>
+        `;
+        return container;
+      }
+
+      scrollToBottom() {
+        requestAnimationFrame(() => {
+          this.chatScrollArea.scrollTop = this.chatScrollArea.scrollHeight;
+        });
+      }
+
+      copyTextToClipboard(content, buttonEl = null) {
+        const markCopied = () => {
+          if (!buttonEl) return;
+          const prevText = buttonEl.textContent;
+          buttonEl.textContent = "✓ 已複製";
+          setTimeout(() => {
+            if (buttonEl.isConnected) {
+              buttonEl.textContent = prevText;
+            }
+          }, 1600);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(content).then(markCopied).catch(() => {
+            this.fallbackExecCommandCopy(content, markCopied);
+          });
+        } else {
+          this.fallbackExecCommandCopy(content, markCopied);
+        }
+      }
+
+      fallbackExecCommandCopy(content, onDone) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = content;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (typeof onDone === "function") onDone();
+        } catch (_err) {
+          showNotice("複製提醒", "目前瀏覽器環境無法自動複製，請手動選取文字複製。");
+        }
+      }
+
+      clearControls() {
+        this.controlDockEl.innerHTML = "";
+        this.setDockExpanded(false);
+      }
+
+      setDockExpanded(expanded) {
+        if (expanded) {
+          this.controlDockEl.classList.remove("max-h-[290px]");
+          this.controlDockEl.classList.add("max-h-[46vh]");
+        } else {
+          this.controlDockEl.classList.remove("max-h-[46vh]");
+          this.controlDockEl.classList.add("max-h-[290px]");
+        }
+      }
+
+      askMultiplayerCount() {
+        const accent = this.getAccent();
+        this.addMessage("🔮 占卜師 ‧ 露娜", "多人占卜已開啟！請輸入參與人數（2 至 6 人）：", { accentColor: accent });
+        this.clearControls();
+
+        const heading = document.createElement("div");
+        heading.className = "text-center text-xs sm:text-sm font-bold mb-2";
+        heading.style.color = accent;
+        heading.textContent = "✦ 請輸入參與人數（整數 2 ～ 6） ✦";
+        this.controlDockEl.appendChild(heading);
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-center gap-2.5";
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "2";
+        input.max = "6";
+        input.value = "2";
+        input.className = "w-20 px-3 py-1.5 rounded-xl bg-cardstage text-ivory border border-gold/50 text-center text-sm font-bold focus:outline-none focus:border-gold";
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.textContent = "確認人數";
+        confirmBtn.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-midnight hover:opacity-95 transition cursor-pointer";
+        confirmBtn.style.backgroundColor = accent;
+
+        const submitCount = () => {
+          const raw = input.value.trim();
+          const n = Number(raw);
+          if (!/^\d+$/.test(raw) || n < 2 || n > 6) {
+            showNotice("人數限制", "請輸入 2 到 6 之間的整數。");
+            input.focus();
+            return;
+          }
+          this.numPlayers = n;
+          this.addMessage("旅人", `本次共有 ${n} 位參與者。`, { isUser: true, accentColor: accent });
+          this.askPlayerNames();
+        };
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitCount();
+          }
+        });
+        confirmBtn.addEventListener("click", submitCount);
+
+        row.appendChild(input);
+        row.appendChild(confirmBtn);
+        this.controlDockEl.appendChild(row);
+        input.focus();
+      }
+
+      askPlayerNames() {
+        const accent = this.getAccent();
+        const idx = this.players.length + 1;
+        const promptMsg = this.numPlayers === 1
+          ? "請輸入你的姓名或暱稱："
+          : `請輸入第 ${idx} 位參與者的姓名或暱稱：`;
+
+        this.addMessage("🔮 占卜師 ‧ 露娜", promptMsg, { accentColor: accent });
+        this.clearControls();
+
+        const heading = document.createElement("div");
+        heading.className = "text-center text-xs sm:text-sm font-bold mb-2";
+        heading.style.color = accent;
+        heading.textContent = `✦ ${promptMsg} ✦`;
+        this.controlDockEl.appendChild(heading);
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-center gap-2.5";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "輸入暱稱";
+        input.maxLength = 24;
+        input.className = "w-48 sm:w-60 px-3 py-1.5 rounded-xl bg-cardstage text-ivory placeholder-lavender/50 border border-gold/50 text-sm focus:outline-none focus:border-gold";
+
+        const confirmBtn = document.createElement("button");
+        confirmBtn.type = "button";
+        confirmBtn.textContent = "確認暱稱";
+        confirmBtn.className = "px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-midnight hover:opacity-95 transition cursor-pointer";
+        confirmBtn.style.backgroundColor = accent;
+
+        const submitName = () => {
+          const rawName = input.value.trim();
+          if (!rawName) {
+            showNotice("暱稱驗證", "暱稱不能為空白，請輸入至少一個字元。", () => input.focus());
+            return;
+          }
+
+          let finalName = rawName;
+          if (Object.prototype.hasOwnProperty.call(this.playerResults, finalName)) {
+            let suffix = 2;
+            while (Object.prototype.hasOwnProperty.call(this.playerResults, `${rawName} (${suffix})`)) {
+              suffix += 1;
+            }
+            finalName = `${rawName} (${suffix})`;
+            showNotice("暱稱提示", `「${rawName}」已有人使用，自動標記為「${finalName}」。`);
+          }
+
+          this.players.push(finalName);
+          this.playerResults[finalName] = [];
+          this.addMessage(finalName, `我是 ${finalName}！`, { isUser: true, accentColor: accent });
+
+          if (this.players.length < this.numPlayers) {
+            this.askPlayerNames();
+          } else {
+            this.prepareCardSelection();
+          }
+        };
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitName();
+          }
+        });
+        confirmBtn.addEventListener("click", submitName);
+
+        row.appendChild(input);
+        row.appendChild(confirmBtn);
+        this.controlDockEl.appendChild(row);
+        input.focus();
+      }
+
+      resetSession() {
+        this.topic = "";
+        this.mode = "";
+        this.numPlayers = 1;
+        this.players = [];
+        this.currentPlayerIdx = 0;
+        this.drawnCardIds = new Set();
+        this.availableCards = [];
+        this.playerResults = {};
+
+        this.topicBadgeEl.textContent = "✦ 尚未選擇主題 ✦";
+        this.topicBadgeEl.style.backgroundColor = "#1B3B2B";
+        this.topicBadgeEl.style.color = "#58D68D";
+        this.topicBadgeEl.style.borderColor = "rgba(88, 214, 141, 0.4)";
+      }
+
+      getAccent() {
+        return this.topic ? getTheme(this.topic).accent : "#F4D03F";
+      }
+
+      loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          return [];
+        }
+      }
+
+      saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.historyRecords));
+        } catch (_err) {
+          showNotice("存檔提醒", "無法將歷史紀錄寫入本機儲存空間。");
+        }
+      }
+
+      applyTopicBadge() {
+        const theme = getTheme(this.topic);
+        this.topicBadgeEl.textContent = `目前主題：${theme.badge}`;
+        this.topicBadgeEl.style.backgroundColor = theme.tagBg;
+        this.topicBadgeEl.style.color = theme.accent;
+        this.topicBadgeEl.style.borderColor = theme.accent;
+      }
+
+      bindGlobalEvents() {
+        document.getElementById("restartBtn").addEventListener("click", () => {
+          showConfirm("重新開始", "確定要結束目前占卜並回到開頭嗎？", () => {
+            this.startWelcomeFlow();
+          });
+        });
+
+        document.getElementById("historyBtn").addEventListener("click", () => {
+          this.openHistoryModal();
+        });
+
+        document.getElementById("closeHistoryBtn").addEventListener("click", () => {
+          this.closeHistoryModal();
+        });
+
+        document.getElementById("historyModal").addEventListener("click", (e) => {
+          if (e.target.id === "historyModal") {
+            this.closeHistoryModal();
+          }
+        });
+
+        document.getElementById("filterApplyBtn").addEventListener("click", () => {
+          this.renderHistoryList();
+        });
+
+        document.getElementById("filterTopicSelect").addEventListener("change", () => {
+          this.renderHistoryList();
+        });
+
+        document.getElementById("filterNameInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            this.renderHistoryList();
+          }
+        });
+
+        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+          if (this.historyRecords.length === 0) {
+            showNotice("提示", "目前沒有可清除的歷史紀錄。");
+            return;
+          }
+          showConfirm("確認清除", "確定要永久刪除所有歷史抽牌紀錄嗎？此動作無法復原。", () => {
+            this.historyRecords = [];
+            this.saveHistory();
+            this.renderHistoryList();
+          });
+        });
+      }
+
+      // ------------------------------------------
+      // 第三步：78 張牌全展開洗牌與選牌
+      // ------------------------------------------
+      prepareCardSelection() {
+        const accent = this.getAccent();
+        this.availableCards = shuffleArray(this.deck);
+        this.drawnCardIds.clear();
+        this.currentPlayerIdx = 0;
+
+        this.luna.setMood(
+          "drawing",
+          "78張牌已全部展開在星月牌陣中，請憑直覺點選你的牌。",
+          accent
+        );
+
+        this.addMessage(
+          "🔮 占卜師 ‧ 露娜",
+          `🌿 78張塔羅牌已完成洗牌並全部亮出，將針對【${this.topic}】進行解讀。\n請從下方 78 張牌陣中直接點選卡牌：`,
+          { accentColor: accent }
+        );
+        this.renderCardPicker();
+      }
+
+      renderCardPicker() {
+        this.clearControls();
+        this.setDockExpanded(true);
+        const accent = this.getAccent();
+        const currPlayer = this.players[this.currentPlayerIdx];
+        const drawnCards = this.playerResults[currPlayer];
+        const drawnCount = drawnCards.length;
+        const remainingCount = this.availableCards.length - this.drawnCardIds.size;
+
+        let stepHint = "";
+        if (this.mode === "single_3") {
+          const positions = ["過去", "現在", "未來"];
+          const currentPos = positions[drawnCount] || "未來";
+          stepHint = `【${currPlayer}】抽【${currentPos}】牌 (${drawnCount + 1}/3)｜可選 ${remainingCount} / 78 張`;
+        } else {
+          stepHint = `【${currPlayer}】選1張牌｜可選 ${remainingCount} / 78 張`;
+        }
+
+        const topBar = document.createElement("div");
+        topBar.className = "flex flex-wrap items-center justify-between gap-2 mb-1.5 sticky top-0 bg-parlor/95 py-0.5 z-10";
+
+        const hintLabel = document.createElement("div");
+        hintLabel.className = "text-xs sm:text-sm font-bold";
+        hintLabel.style.color = accent;
+        hintLabel.textContent = `✦ 🌿 第三步（${this.topic}）：${stepHint} 🌿 ✦`;
+
+        const reshuffleBtn = document.createElement("button");
+        reshuffleBtn.type = "button";
+        reshuffleBtn.textContent = "🔀 重洗78張";
+        reshuffleBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-forest text-vine border border-vine/40 hover:bg-userbubble hover:text-gold transition cursor-pointer";
+        reshuffleBtn.addEventListener("click", () => {
+          const undrawnOnly = shuffleArray(this.availableCards.filter((c) => !this.drawnCardIds.has(c.id)));
+          const drawnOnly = this.availableCards.filter((c) => this.drawnCardIds.has(c.id));
+          this.availableCards = undrawnOnly.concat(drawnOnly);
+          this.luna.setMood("drawing", "已將尚未抽出的牌重新洗牌排列。", accent);
+          this.addMessage("🔮 占卜師 ‧ 露娜", "已將剩餘牌卡重新洗牌並展開。", { accentColor: accent });
+          this.renderCardPicker();
+        });
+
+        topBar.appendChild(hintLabel);
+        topBar.appendChild(reshuffleBtn);
+        this.controlDockEl.appendChild(topBar);
+
+        if (drawnCards.length > 0) {
+          const slotBar = document.createElement("div");
+          slotBar.className = "flex flex-wrap items-center gap-1.5 mb-2 text-[11px] text-goldsoft";
+          const prefix = document.createElement("span");
+          prefix.className = "text-lavender font-medium";
+          prefix.textContent = `${currPlayer} 已抽：`;
+          slotBar.appendChild(prefix);
+
+          drawnCards.forEach((rec) => {
+            const chip = document.createElement("span");
+            chip.className = "px-2 py-0.5 rounded-full bg-cardstage border border-gold/40 text-ivory font-medium";
+            chip.textContent = `${rec.position ? rec.position + " " : ""}${rec.card.name}（${rec.orientation}）`;
+            slotBar.appendChild(chip);
+          });
+          this.controlDockEl.appendChild(slotBar);
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "grid gap-1.5";
+        grid.style.gridTemplateColumns = "repeat(auto-fill, minmax(46px, 1fr))";
+        grid.addEventListener("mouseleave", () => {
+          this.luna.setSensing(false, null);
+        });
+
+        this.availableCards.forEach((cardObj, deckIdx) => {
+          const alreadyPicked = this.drawnCardIds.has(cardObj.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = alreadyPicked;
+          btn.setAttribute("aria-label", alreadyPicked ? `第 ${deckIdx + 1} 張牌已抽` : `選擇第 ${deckIdx + 1} 張牌`);
+          btn.className = "pick-back-btn rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-none min-h-[56px]";
+
+          if (alreadyPicked) {
+            btn.innerHTML = `<span class="text-[10px] font-bold text-lavender">✦</span><span class="text-[10px] font-bold text-lavender mt-1">已抽</span>`;
+          } else {
+            btn.innerHTML = `
+              <span class="text-[8px] font-bold text-lavender/70 mb-0.5">${deckIdx + 1}</span>
+              <span class="text-[10px] font-bold" style="color:${accent}">☾</span>
+              <span class="text-[10px] font-bold text-goldsoft my-0.5">✦</span>
+              <span class="text-[10px] font-bold" style="color:${accent}">☽</span>
+            `;
+            btn.addEventListener("mouseenter", () => {
+              const rect = grid.getBoundingClientRect();
+              const btnRect = btn.getBoundingClientRect();
+              const normX = rect.width > 0
+                ? ((btnRect.left + btnRect.width / 2 - rect.left) / rect.width) * 2 - 1
+                : 0;
+              this.luna.setSensing(true, deckIdx + 1, normX);
+            });
+            btn.addEventListener("click", () => {
+              this.luna.setSensing(false, null);
+              btn.classList.add("pick-flash");
+              this.onCardPicked(deckIdx);
+            });
+          }
+
+          grid.appendChild(btn);
+        });
+
+        this.controlDockEl.appendChild(grid);
+      }
+
+      onCardPicked(deckIdx) {
+        if (deckIdx < 0 || deckIdx >= this.availableCards.length) {
+          return;
+        }
+
+        const chosenCard = this.availableCards[deckIdx];
+        if (!chosenCard || this.drawnCardIds.has(chosenCard.id)) {
+          this.renderCardPicker();
+          return;
+        }
+
+        const remainingPool = this.availableCards.filter((c) => !this.drawnCardIds.has(c.id));
+        if (remainingPool.length === 0) {
+          showNotice("牌庫已空", "78張牌已全數抽完，即將顯示結果。", () => this.showFinalResults());
+          return;
+        }
+
+        const accent = this.getAccent();
+        const currPlayer = this.players[this.currentPlayerIdx];
+        this.drawnCardIds.add(chosenCard.id);
+
+        const isUpright = Math.random() < 0.5;
+        const orientation = isUpright ? "正位" : "逆位";
+
+        let positionLabel = "";
+        if (this.mode === "single_3") {
+          const posNames = ["【過去】", "【現在】", "【未來】"];
+          positionLabel = posNames[this.playerResults[currPlayer].length];
+        }
+
+        const record = {
+          position: positionLabel,
+          card: chosenCard,
+          orientation,
+          is_upright: isUpright
+        };
+        this.playerResults[currPlayer].push(record);
+
+        this.addMessage(currPlayer, `我點選了牌陣中的第 ${deckIdx + 1} 張牌。`, { isUser: true, accentColor: accent });
+
+        if (this.mode === "single_3" && this.playerResults[currPlayer].length < 3) {
+          this.renderCardPicker();
+        } else if (this.currentPlayerIdx + 1 < this.numPlayers) {
+          this.currentPlayerIdx += 1;
+          const nextPlayer = this.players[this.currentPlayerIdx];
+          this.luna.setMood("drawing", `已記下 ${currPlayer} 的牌面，接著輪到【${nextPlayer}】。`, accent);
+          this.addMessage(
+            "🔮 占卜師 ‧ 露娜",
+            `已記下 ${currPlayer} 的牌面，接著輪到【${nextPlayer}】抽牌。`,
+            { accentColor: accent }
+          );
+          this.renderCardPicker();
+        } else {
+          this.showFinalResults();
+        }
+      }
+
+      // ------------------------------------------
+      // 第四步：結果展示與歷史紀錄存檔
+      // ------------------------------------------
+      formatNow() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      showFinalResults() {
+        const accent = this.getAccent();
+        const badge = getTheme(this.topic).badge;
+        const timestamp = this.formatNow();
+
+        this.luna.setMood("revealing", `星光已為各位揭開【${badge}】牌面，一起來看看重點吧！`, accent);
+        this.addMessage(
+          "🔮 占卜師 ‧ 露娜",
+          `✨ 星月已為各位揭開【${badge}】牌面，以下是本次解讀：`,
+          { accentColor: accent }
+        );
+
+        this.players.forEach((player) => {
+          const cardsInfo = this.playerResults[player];
+          const summaryLines = [];
+          const cardEntries = [];
+
+          cardsInfo.forEach((item) => {
+            const c = item.card;
+            const ori = item.orientation;
+            const pos = item.position;
+            const reading = buildTopicReading(c, item.is_upright, this.topic);
+
+            cardEntries.push({
+              card_id: c.id,
+              position: pos,
+              card_name: c.name,
+              is_upright: item.is_upright
+            });
+            summaryLines.push(`【${ori}】${pos ? pos + " " : ""}${c.name}\n${reading}`);
+          });
+
+          let summaryBlock = summaryLines.join("\n\n");
+          const spreadSummary = buildSpreadSummary(this.mode, cardsInfo, this.topic);
+          if (spreadSummary) {
+            summaryBlock += `\n\n${"─".repeat(32)}\n${spreadSummary}`;
+          }
+
+          this.addMessage(
+            `📜 【${player}】的 ${badge} 結果`,
+            summaryBlock,
+            { cardEntries, accentColor: accent }
+          );
+
+          this.historyRecords.push({
+            time: timestamp,
+            player,
+            topic: this.topic,
+            mode: this.mode,
+            cards: cardsInfo
+          });
+        });
+
+        if (this.mode === "multi" && this.players.length >= 2) {
+          const groupSummary = buildMultiplayerGroupSummary(this.players, this.playerResults, this.topic);
+          if (groupSummary) {
+            this.addMessage(
+              `🌟 【多人牌陣】${badge} 整體總結`,
+              groupSummary,
+              { accentColor: accent }
+            );
+          }
+        }
+
+        this.saveHistory();
+        this.showCompletionControls(accent);
+      }
+
+      showCompletionControls(accent) {
+        this.clearControls();
+
+        const title = document.createElement("div");
+        title.className = "text-center text-xs sm:text-sm font-bold mb-2.5";
+        title.style.color = accent;
+        title.textContent = `✦ 🌿 第四步（${this.topic}）：占卜完成，紀錄已保存 🌿 ✦`;
+        this.controlDockEl.appendChild(title);
+
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center justify-center gap-3";
+
+        const againBtn = document.createElement("button");
+        againBtn.type = "button";
+        againBtn.textContent = "🔄 再次占卜";
+        againBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-midnight hover:bg-goldhover transition shadow cursor-pointer";
+        againBtn.style.backgroundColor = accent;
+        againBtn.addEventListener("click", () => this.startWelcomeFlow());
+
+        const histBtn = document.createElement("button");
+        histBtn.type = "button";
+        histBtn.textContent = "📜 查看歷史紀錄";
+        histBtn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-userbubble hover:opacity-95 transition shadow cursor-pointer";
+        histBtn.style.color = accent;
+        histBtn.addEventListener("click", () => this.openHistoryModal());
+
+        row.appendChild(againBtn);
+        row.appendChild(histBtn);
+        this.controlDockEl.appendChild(row);
+      }
+
+      // ------------------------------------------
+      // 歷史紀錄彈窗（主題篩選、暱稱篩選、全部清除）
+      // ------------------------------------------
+      openHistoryModal() {
+        document.getElementById("filterTopicSelect").value = "全部";
+        document.getElementById("filterNameInput").value = "";
+        this.renderHistoryList();
+
+        const modal = document.getElementById("historyModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      closeHistoryModal() {
+        const modal = document.getElementById("historyModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      renderHistoryList() {
+        const container = document.getElementById("historyListContainer");
+        container.innerHTML = "";
+
+        const selectedTopic = document.getElementById("filterTopicSelect").value;
+        const keyword = document.getElementById("filterNameInput").value.trim().toLowerCase();
+
+        const filtered = [];
+        this.historyRecords.forEach((rec, idx) => {
+          const origIdx = idx + 1;
+          if (selectedTopic !== "全部" && rec.topic !== selectedTopic) return;
+          const playerStr = String(rec.player || "");
+          if (keyword && !playerStr.toLowerCase().includes(keyword)) return;
+          filtered.push({ origIdx, rec });
+        });
+
+        if (filtered.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "text-center py-8 text-lavender";
+          emptyEl.textContent = "找不到符合條件的占卜紀錄。✨";
+          container.appendChild(emptyEl);
+          return;
+        }
+
+        filtered.reverse().forEach(({ origIdx, rec }) => {
+          const recTopic = rec.topic || "一般";
+          const theme = getTheme(recTopic);
+          const cardDiv = document.createElement("div");
+          cardDiv.className = "bg-parlor/90 rounded-xl p-3.5 border border-vine/30 space-y-1.5";
+
+          const headerLine = document.createElement("div");
+          headerLine.className = "font-bold text-gold";
+          headerLine.textContent = `【紀錄 #${origIdx}】時間：${rec.time || ""}`;
+          cardDiv.appendChild(headerLine);
+
+          const metaLine = document.createElement("div");
+          metaLine.className = "text-xs sm:text-sm font-medium text-ivory";
+          metaLine.textContent = `參與者：${rec.player || ""} ｜ 主題：${theme.badge}`;
+          cardDiv.appendChild(metaLine);
+
+          const cardsArr = Array.isArray(rec.cards) ? rec.cards : [];
+          cardsArr.forEach((cItem) => {
+            const pos = cItem.position || "";
+            const cardObj = cItem.card || {};
+            const cname = cardObj.name || "";
+            const ori = cItem.orientation || "";
+            const isUp = Boolean(cItem.is_upright);
+            const meaning = isUp ? (cardObj.upright || "") : (cardObj.reversed || "");
+
+            const cLine = document.createElement("div");
+            cLine.className = "text-xs sm:text-sm text-ivory/95 pl-2";
+            cLine.textContent = `🌿 ${pos ? pos + " " : ""}${cname} [${ori}]：${meaning}`;
+            cardDiv.appendChild(cLine);
+          });
+
+          const spreadSummary = buildSpreadSummary(rec.mode, cardsArr, recTopic);
+          if (spreadSummary) {
+            const sumTitleMap = {
+              single_3: "── 三張牌陣重點總結 ──",
+              multi: "── 多人個人牌陣重點總結 ──",
+              single_1: "── 單張牌陣重點總結 ──"
+            };
+            const sumTitle = sumTitleMap[rec.mode] || "── 牌陣重點總結 ──";
+            const sumBox = document.createElement("div");
+            sumBox.className = "mt-2 pt-2 border-t border-lavender/25 text-xs sm:text-sm text-goldsoft whitespace-pre-line leading-relaxed";
+            sumBox.textContent = `${sumTitle}\n${spreadSummary}`;
+            cardDiv.appendChild(sumBox);
+          }
+
+          container.appendChild(cardDiv);
+        });
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.tarotApp = new TarotChatApp();
+    });
+  </script>
+</body>
+</html>
